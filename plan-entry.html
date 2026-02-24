@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدخال الخطة الأسبوعية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a5f7a;
+    --primary-light: #2980b9;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1a2733;
+    --muted: #7f8c8d;
+    --border: #d5e0ea;
+    --success: #27ae60;
+    --error: #e74c3c;
+    --shadow: 0 4px 24px rgba(26,95,122,0.10);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Cairo', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); }
+
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #0d3d52 100%);
+    color: white; padding: 28px 24px 32px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .header::before { content:''; position:absolute; top:-60px; left:-60px; width:200px; height:200px; background:rgba(255,255,255,0.05); border-radius:50%; }
+  .header::after  { content:''; position:absolute; bottom:-80px; right:-40px; width:250px; height:250px; background:rgba(243,156,18,0.08); border-radius:50%; }
+  .header-icon { font-size:48px; display:block; margin-bottom:10px; position:relative; z-index:1; }
+  .header h1   { font-size:1.7rem; font-weight:900; position:relative; z-index:1; }
+  .header p    { font-family:'Tajawal',sans-serif; font-size:0.95rem; opacity:0.8; margin-top:6px; position:relative; z-index:1; }
+  .week-badge  {
+    display:inline-block; background:rgba(243,156,18,0.2);
+    border:1px solid rgba(243,156,18,0.5); color:#f5c842;
+    font-size:0.82rem; font-weight:700; padding:4px 14px;
+    border-radius:20px; margin-top:10px; position:relative; z-index:1;
+  }
+
+  .container { max-width:700px; margin:0 auto; padding:24px 16px 40px; }
+
+  .steps { display:flex; align-items:center; justify-content:center; margin-bottom:28px; }
+  .step  { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .step-circle {
+    width:36px; height:36px; border-radius:50%;
+    background:var(--border); color:var(--muted);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.9rem; transition:all 0.3s;
+  }
+  .step.active .step-circle { background:var(--primary); color:white; box-shadow:0 0 0 4px rgba(26,95,122,0.15); }
+  .step.done   .step-circle { background:var(--success); color:white; }
+  .step-label  { font-size:0.7rem; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .step.active .step-label { color:var(--primary); }
+  .step-line   { flex:1; height:2px; background:var(--border); min-width:30px; margin-bottom:16px; }
+  .step-line.done { background:var(--success); }
+
+  .card {
+    background:var(--card); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:28px 24px;
+    margin-bottom:20px; border:1px solid var(--border);
+    animation:slideUp 0.4s ease;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .card-title {
+    font-size:1.05rem; font-weight:700; color:var(--primary);
+    margin-bottom:20px; display:flex; align-items:center; gap:8px;
+  }
+  .card-title::after { content:''; flex:1; height:2px; background:linear-gradient(to left,transparent,var(--border)); }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .form-row.single { grid-template-columns:1fr; }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  label  { font-size:0.82rem; font-weight:700; color:var(--text); }
+  label .required { color:var(--error); margin-right:2px; }
+
+  input, select, textarea {
+    font-family:'Cairo',sans-serif; font-size:0.92rem;
+    padding:11px 14px; border:2px solid var(--border);
+    border-radius:10px; background:#f8fbfd; color:var(--text);
+    transition:all 0.2s; outline:none; width:100%; direction:rtl;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color:var(--primary-light); background:white;
+    box-shadow:0 0 0 3px rgba(41,128,185,0.10);
+  }
+  textarea { resize:vertical; line-height:1.6; }
+  select {
+    cursor:pointer; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M6 8L0 0h12z' fill='%237f8c8d'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:left 12px center; padding-left:36px;
+  }
+
+  /* Day cards */
+  .day-card { border:2px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:14px; animation:fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .day-header {
+    display:flex; align-items:center; gap:10px;
+    padding:12px 16px;
+    background:linear-gradient(135deg, var(--primary) 0%, #1a7a9a 100%);
+    color:white;
+  }
+  .day-emoji  { font-size:1.2rem; }
+  .day-name   { font-size:1rem; font-weight:700; flex:1; }
+  .day-date   { font-size:0.78rem; opacity:0.8; font-family:'Tajawal',sans-serif; }
+  .day-body   { padding:16px; background:#fafcfe; }
+  .day-body textarea { min-height:80px; background:white; }
+
+  .submit-btn {
+    width:100%; padding:16px;
+    background:linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color:white; border:none; border-radius:12px;
+    font-family:'Cairo',sans-serif; font-size:1.05rem; font-weight:700;
+    cursor:pointer; transition:0.3s;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 6px 20px rgba(26,95,122,0.3);
+  }
+  .submit-btn:hover    { transform:translateY(-2px); box-shadow:0 10px 28px rgba(26,95,122,0.4); }
+  .submit-btn:active   { transform:translateY(0); }
+  .submit-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+  .submit-btn .spinner {
+    width:20px; height:20px;
+    border:2px solid rgba(255,255,255,0.4); border-top-color:white;
+    border-radius:50%; animation:spin 0.7s linear infinite; display:none;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .toast {
+    position:fixed; top:20px; left:50%;
+    transform:translateX(-50%) translateY(-80px);
+    background:var(--success); color:white;
+    padding:14px 28px; border-radius:12px;
+    font-weight:700; font-size:0.95rem;
+    box-shadow:0 8px 30px rgba(0,0,0,0.2);
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    z-index:9999;
+  }
+  .toast.error { background:var(--error); }
+  .toast.show  { transform:translateX(-50%) translateY(0); }
+
+  .success-screen { display:none; text-align:center; padding:40px 20px; }
+  .success-screen .big-icon { font-size:72px; margin-bottom:16px; }
+  .success-screen h2 { font-size:1.5rem; font-weight:900; color:var(--success); margin-bottom:8px; }
+  .success-screen p  { color:var(--muted); font-size:0.95rem; line-height:1.7; }
+  .new-entry-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    margin-top:24px; padding:12px 28px;
+    background:var(--primary); color:white; border:none; border-radius:10px;
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:0.95rem; cursor:pointer; transition:0.2s;
+  }
+  .new-entry-btn:hover { background:var(--primary-light); }
+
+  .review-table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+  .review-table td { padding:10px 8px; border-bottom:1px solid #eee; vertical-align:top; }
+  .review-table td:first-child { font-weight:700; color:#555; width:130px; white-space:nowrap; }
+  .review-day-row td { background:#f0f7fa; font-weight:700; color:var(--primary); padding:10px 8px; }
+
+  @media(max-width:500px) {
+    .form-row { grid-template-columns:1fr; }
+    .header h1 { font-size:1.3rem; }
+    .card { padding:20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-icon">📚</span>
+  <h1>إدخال الخطة الأسبوعية</h1>
+  <p>يُرجى تعبئة جميع الحقول بدقة</p>
+  <div class="week-badge" id="weekBadge">⏳ جاري تحديد الأسبوع...</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="container">
+
+  <div class="steps">
+    <div class="step active" id="step1"><div class="step-circle">1</div><div class="step-label">بيانات المدرس</div></div>
+    <div class="step-line" id="line1"></div>
+    <div class="step" id="step2"><div class="step-circle">2</div><div class="step-label">خطة الأسبوع</div></div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3"><div class="step-circle">3</div><div class="step-label">مراجعة وإرسال</div></div>
+  </div>
+
+  <!-- الصفحة 1: بيانات المدرس -->
+  <div id="page1">
+    <div class="card">
+      <div class="card-title">👤 بيانات المدرس</div>
+      <div class="form-row">
+        <div class="field">
+          <label>الاسم الكامل <span class="required">*</span></label>
+          <input type="text" id="teacherName" placeholder="مثال: أحمد محمد علي" />
+        </div>
+        <div class="field">
+          <label>المادة <span class="required">*</span></label>
+          <select id="subject">
+            <option value="">-- اختر المادة --</option>
+            <option>الرياضيات</option>
+            <option>اللغة العربية</option>
+            <option>اللغة الإنجليزية</option>
+            <option>العلوم</option>
+            <option>الدراسات الاجتماعية</option>
+            <option>التربية الإسلامية</option>
+            <option>الحاسب الآلي</option>
+            <option>التربية الفنية</option>
+            <option>التربية البدنية</option>
+            <option>الفيزياء</option>
+            <option>الكيمياء</option>
+            <option>الأحياء</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>المرحلة <span class="required">*</span></label>
+          <select id="stage">
+            <option value="">-- المرحلة --</option>
+            <option>ابتدائي</option>
+            <option>إعدادي</option>
+            <option>ثانوي</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>الصف <span class="required">*</span></label>
+          <select id="grade">
+            <option value="">-- الصف --</option>
+            <option>الأول</option>
+            <option>الثاني</option>
+            <option>الثالث</option>
+            <option>الرابع</option>
+            <option>الخامس</option>
+            <option>السادس</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 الأسبوع الدراسي</div>
+      <div class="form-row">
+        <div class="field">
+          <label>من تاريخ <span class="required">*</span></label>
+          <input type="date" id="dateFrom" />
+        </div>
+        <div class="field">
+          <label>إلى تاريخ <span class="required">*</span></label>
+          <input type="date" id="dateTo" />
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>الوحدة / الباب <span class="required">*</span></label>
+          <input type="text" id="unit" placeholder="مثال: الوحدة الثانية - الأعداد الصحيحة" />
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="goToPage2()">التالي: إدخال الخطة اليومية ←</button>
+  </div>
+
+  <!-- الصفحة 2: الخطة اليومية -->
+  <div id="page2" style="display:none">
+    <div class="card">
+      <div class="card-title">📖 الخطة اليومية للأسبوع</div>
+      <div id="daysContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 ملاحظات عامة</div>
+      <div class="field">
+        <textarea id="notes" placeholder="أي ملاحظات إضافية للأسبوع..." rows="3"></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <button class="submit-btn" onclick="goToPage1()" style="background:linear-gradient(135deg,#7f8c8d,#95a5a6);box-shadow:none;flex:0 0 auto;width:auto;padding:16px 24px">← رجوع</button>
+      <button class="submit-btn" onclick="goToPage3()" style="flex:1">مراجعة وإرسال ←</button>
+    </div>
+  </div>
+
+  <!-- الصفحة 3: المراجعة -->
+  <div id="page3" style="display:none">
+    <div class="card">
+      <div class="card-title">🔍 مراجعة البيانات قبل الإرسال</div>
+      <div id="reviewContent"></div>
+    </div>
+
+    <div class="card" style="background:#f8fdf9;border-color:#a8d5b5;">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <span style="font-size:1.5rem;">✅</span>
+        <div>
+          <div style="font-weight:700;color:#1e8449;margin-bottom:4px;">جاهز للإرسال</div>
+          <div style="font-size:0.85rem;color:#555;line-height:1.6;">بالضغط على "إرسال الخطة" سيتم حفظ بياناتك في نظام المدرسة مباشرةً.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <button class="submit-btn" onclick="goToPage2()" style="background:linear-gradient(135deg,#7f8c8d,#95a5a6);box-shadow:none;flex:0 0 auto;width:auto;padding:16px 24px">← تعديل</button>
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()" style="flex:1">
+        <div class="spinner" id="spinner"></div>
+        <span id="submitText">📤 إرسال الخطة</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- شاشة النجاح -->
+  <div class="success-screen" id="successScreen">
+    <div class="big-icon">🎉</div>
+    <h2>تم إرسال الخطة بنجاح!</h2>
+    <p>شكراً <strong id="successName"></strong>،<br>تم حفظ خطتك الأسبوعية في النظام.</p>
+    <p style="margin-top:8px;color:#aaa;font-size:0.83rem;">سيتمكن الإدارة والأهالي من مشاهدتها قريباً.</p>
+    <button class="new-entry-btn" onclick="resetForm()">📝 إدخال خطة جديدة</button>
+  </div>
+
+</div>
+
+<script>
+// ======================================================
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUOVXOgg28s-GcNl5wUq6lm9ChMI9-rVIsEQNP8y8sBJ76hRDxwWaEH6UiAjt_BKak/exec';
+// ======================================================
+
+const DAYS = [
+  { id: 'sunday',    name: 'الأحد',     emoji: '🌅', offset: 0 },
+  { id: 'monday',    name: 'الاثنين',   emoji: '📗', offset: 1 },
+  { id: 'tuesday',   name: 'الثلاثاء',  emoji: '📘', offset: 2 },
+  { id: 'wednesday', name: 'الأربعاء',  emoji: '📙', offset: 3 },
+  { id: 'thursday',  name: 'الخميس',   emoji: '📕', offset: 4 },
+];
+
+function getWeekSunday() {
+  const now = new Date();
+  const sunday = new Date(now);
+  sunday.setDate(now.getDate() - now.getDay());
+  sunday.setHours(0,0,0,0);
+  return sunday;
+}
+
+function setWeekDates() {
+  const sunday = getWeekSunday();
+  const thursday = new Date(sunday);
+  thursday.setDate(sunday.getDate() + 4);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('dateFrom').value = fmt(sunday);
+  document.getElementById('dateTo').value   = fmt(thursday);
+  const fromStr = sunday.toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  const toStr   = thursday.toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  document.getElementById('weekBadge').textContent = `📅 أسبوع: ${fromStr} - ${toStr}`;
+}
+setWeekDates();
+
+function buildDaysContainer() {
+  const sunday    = getWeekSunday();
+  const container = document.getElementById('daysContainer');
+  // احتفظ بالقيم الموجودة لو المستخدم رجع
+  const saved = {};
+  DAYS.forEach(d => {
+    const el = document.getElementById(`field_${d.id}`);
+    if (el) saved[d.id] = el.value;
+  });
+  container.innerHTML = '';
+  DAYS.forEach(d => {
+    const date = new Date(sunday);
+    date.setDate(sunday.getDate() + d.offset);
+    const dateStr = date.toLocaleDateString('ar-EG', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+    const div = document.createElement('div');
+    div.className = 'day-card';
+    div.innerHTML = `
+      <div class="day-header">
+        <span class="day-emoji">${d.emoji}</span>
+        <span class="day-name">${d.name}</span>
+        <span class="day-date">${dateStr}</span>
+      </div>
+      <div class="day-body">
+        <div class="field">
+          <label>موضوع الدرس</label>
+          <textarea id="field_${d.id}" placeholder="اكتب موضوع درس ${d.name}..." rows="3">${saved[d.id] || ''}</textarea>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function validatePage1() {
+  const fields = [
+    ['teacherName','اسم المدرس'],['subject','المادة'],
+    ['stage','المرحلة'],['grade','الصف'],
+    ['dateFrom','تاريخ البداية'],['dateTo','تاريخ النهاية'],
+    ['unit','الوحدة / الباب'],
+  ];
+  for (const [id, name] of fields) {
+    if (!document.getElementById(id).value.trim()) {
+      showToast(`⚠️ يرجى إدخال: ${name}`, true);
+      document.getElementById(id).focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+function validatePage2() {
+  const hasAny = DAYS.some(d => document.getElementById(`field_${d.id}`)?.value.trim());
+  if (!hasAny) { showToast('⚠️ يرجى إدخال درس ليوم واحد على الأقل', true); return false; }
+  return true;
+}
+
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    const s = document.getElementById(`step${i}`);
+    s.classList.remove('active','done');
+    if (i < n) s.classList.add('done');
+    else if (i === n) s.classList.add('active');
+  });
+  [1,2].forEach(i => document.getElementById(`line${i}`).classList.toggle('done', i < n));
+}
+function showPage(n) {
+  [1,2,3].forEach(i => document.getElementById(`page${i}`).style.display = i===n?'block':'none');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goToPage1() { setStep(1); showPage(1); }
+function goToPage2() {
+  if (!validatePage1()) return;
+  setStep(2); showPage(2);
+  buildDaysContainer();
+}
+function goToPage3() {
+  if (!validatePage2()) return;
+  setStep(3); showPage(3);
+  buildReview();
+}
+
+function buildReview() {
+  const name    = document.getElementById('teacherName').value;
+  const subject = document.getElementById('subject').value;
+  const stage   = document.getElementById('stage').value;
+  const grade   = document.getElementById('grade').value;
+  const from    = document.getElementById('dateFrom').value;
+  const to      = document.getElementById('dateTo').value;
+  const unit    = document.getElementById('unit').value;
+  const notes   = document.getElementById('notes').value;
+
+  let daysRows = '';
+  DAYS.forEach(d => {
+    const val = document.getElementById(`field_${d.id}`)?.value.trim() || '—';
+    daysRows += `
+      <tr class="review-day-row"><td colspan="2">${d.emoji} ${d.name}</td></tr>
+      <tr><td style="padding-right:20px;color:#888;font-weight:400">الدرس</td><td>${val}</td></tr>
+    `;
+  });
+
+  document.getElementById('reviewContent').innerHTML = `
+    <table class="review-table">
+      <tr><td>👤 المدرس</td><td>${name}</td></tr>
+      <tr><td>📚 المادة</td><td>${subject}</td></tr>
+      <tr><td>🎓 الصف</td><td>${stage} - ${grade}</td></tr>
+      <tr><td>📅 الأسبوع</td><td>${from} ← ${to}</td></tr>
+      <tr><td>📖 الوحدة</td><td>${unit}</td></tr>
+      ${daysRows}
+      ${notes ? `<tr><td>📝 ملاحظات</td><td>${notes}</td></tr>` : ''}
+    </table>
+  `;
+}
+
+async function submitForm() {
+  const btn = document.getElementById('submitBtn');
+  const spinner = document.getElementById('spinner');
+  const txt = document.getElementById('submitText');
+  btn.disabled = true; spinner.style.display = 'block'; txt.textContent = 'جاري الإرسال...';
+
+  const payload = {
+    timestamp:   new Date().toLocaleString('ar-EG'),
+    teacherName: document.getElementById('teacherName').value,
+    subject:     document.getElementById('subject').value,
+    stage:       document.getElementById('stage').value,
+    grade:       document.getElementById('grade').value,
+    dateFrom:    document.getElementById('dateFrom').value,
+    dateTo:      document.getElementById('dateTo').value,
+    unit:        document.getElementById('unit').value,
+    notes:       document.getElementById('notes').value,
+  };
+  DAYS.forEach(d => payload[d.id] = document.getElementById(`field_${d.id}`)?.value.trim() || '');
+
+  try {
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+      await new Promise(r => setTimeout(r, 1500));
+      showSuccess(payload.teacherName);
+      return;
+    }
+    const formData = new FormData();
+    for (const [k, v] of Object.entries(payload)) formData.append(k, v);
+    const res  = await fetch(SCRIPT_URL, { method:'POST', body:formData });
+    const json = await res.json();
+    if (json.status === 'success') showSuccess(payload.teacherName);
+    else throw new Error(json.message);
+  } catch(err) {
+    console.error(err);
+    showToast('❌ حدث خطأ أثناء الإرسال. حاول مرة أخرى.', true);
+    btn.disabled = false; spinner.style.display = 'none'; txt.textContent = '📤 إرسال الخطة';
+  }
+}
+
+function showSuccess(name) {
+  document.getElementById('page3').style.display = 'none';
+  document.getElementById('successScreen').style.display = 'block';
+  document.getElementById('successName').textContent = name;
+  document.getElementById('step3').classList.add('done');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function resetForm() {
+  ['teacherName','subject','stage','grade','dateFrom','dateTo','unit','notes'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  DAYS.forEach(d => { const el = document.getElementById(`field_${d.id}`); if(el) el.value=''; });
+  setWeekDates();
+  document.getElementById('successScreen').style.display = 'none';
+  setStep(1); showPage(1);
+}
+
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

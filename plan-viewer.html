@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الخطة الأسبوعية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary:   #1a5f7a;
+    --primary-d: #0d3d52;
+    --accent:    #e8a020;
+    --success:   #2e9e6b;
+    --bg:        #f4f7fa;
+    --card:      #ffffff;
+    --text:      #1c2b36;
+    --muted:     #6b7e8a;
+    --border:    #dde6ee;
+    --shadow:    0 2px 16px rgba(26,95,122,0.09);
+    --radius:    14px;
+
+    /* day colors */
+    --sun:  #e8f4f8;
+    --mon:  #eaf8f2;
+    --tue:  #fdf3e8;
+    --wed:  #f3eafa;
+    --thu:  #faeaea;
+    --sun-b:#1a5f7a;
+    --mon-b:#2e9e6b;
+    --tue-b:#c8760a;
+    --wed-b:#7b4eb8;
+    --thu-b:#c0392b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    background: linear-gradient(135deg, var(--primary-d) 0%, var(--primary) 60%, #2180a0 100%);
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(232,160,32,0.12) 0%, transparent 60%);
+  }
+  .header-school {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    color: rgba(255,255,255,0.65);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 6px; position: relative;
+  }
+  .header h1 {
+    font-size: 1.7rem; font-weight: 900; color: #fff;
+    position: relative; margin-bottom: 6px;
+  }
+  .header-sub {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem; color: rgba(255,255,255,0.7);
+    position: relative;
+  }
+  .week-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 14px;
+    background: rgba(232,160,32,0.18);
+    border: 1px solid rgba(232,160,32,0.4);
+    color: #f5c842;
+    font-size: 0.8rem; font-weight: 700;
+    padding: 5px 16px; border-radius: 20px;
+    position: relative;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  /* ─── Filter card ─── */
+  .filter-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 28px;
+    animation: fadeUp .4s ease;
+  }
+  .filter-title {
+    font-size: 0.85rem; font-weight: 700; color: var(--muted);
+    margin-bottom: 16px; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .filter-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .filter-field { display: flex; flex-direction: column; gap: 6px; }
+  .filter-field label { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+
+  select {
+    font-family: 'Cairo', sans-serif; font-size: 0.95rem;
+    padding: 12px 16px; border: 2px solid var(--border);
+    border-radius: 10px; background: #f8fbfd; color: var(--text);
+    outline: none; cursor: pointer; transition: .2s; direction: rtl;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M6 8L0 0h12z' fill='%236b7e8a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: left 14px center;
+    padding-left: 40px;
+  }
+  select:focus { border-color: var(--primary); background-color: #fff; box-shadow: 0 0 0 3px rgba(26,95,122,.1); }
+
+  .search-btn {
+    margin-top: 18px; width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--primary) 0%, #2180a0 100%);
+    color: #fff; border: none; border-radius: 10px;
+    font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: .25s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 16px rgba(26,95,122,.28);
+  }
+  .search-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,95,122,.36); }
+  .search-btn:active { transform: translateY(0); }
+  .search-btn .btn-spinner {
+    width:18px; height:18px;
+    border: 2px solid rgba(255,255,255,.35); border-top-color:#fff;
+    border-radius:50%; animation: spin .7s linear infinite; display:none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── Result area ─── */
+  #resultArea { animation: fadeUp .4s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ─── Result header ─── */
+  .result-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .result-badge {
+    background: var(--primary); color: #fff;
+    font-size: 0.85rem; font-weight: 700;
+    padding: 6px 16px; border-radius: 20px;
+  }
+  .result-meta { font-family:'Tajawal',sans-serif; font-size:0.88rem; color:var(--muted); }
+
+  /* ─── Plan grid ─── */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* each subject row = a card */
+  .subject-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .subject-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, var(--primary-d) 0%, var(--primary) 100%);
+    color: #fff;
+  }
+  .subject-icon { font-size: 1.3rem; }
+  .subject-name { font-size: 1rem; font-weight: 700; flex: 1; }
+  .teacher-name { font-family:'Tajawal',sans-serif; font-size:0.8rem; opacity:.75; }
+
+  /* days inside subject card */
+  .days-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    min-height: 80px;
+  }
+  .day-cell {
+    padding: 12px 10px;
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .day-cell:last-child { border-left: none; }
+  .day-cell-name {
+    font-size: 0.7rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px;
+    display: inline-block; margin-bottom: 4px;
+    width: fit-content;
+  }
+  .day-sun .day-cell-name { background:var(--sun); color:var(--sun-b); }
+  .day-mon .day-cell-name { background:var(--mon); color:var(--mon-b); }
+  .day-tue .day-cell-name { background:var(--tue); color:var(--tue-b); }
+  .day-wed .day-cell-name { background:var(--wed); color:var(--wed-b); }
+  .day-thu .day-cell-name { background:var(--thu); color:var(--thu-b); }
+
+  .day-cell-content {
+    font-size: 0.82rem; line-height: 1.55; color: var(--text);
+    font-family: 'Tajawal', sans-serif; font-weight: 400;
+  }
+  .day-cell-content.empty { color: var(--muted); font-style: italic; font-size:0.78rem; }
+
+  /* ─── Empty / error states ─── */
+  .state-box {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 48px 24px; text-align: center;
+  }
+  .state-icon { font-size: 3rem; margin-bottom: 14px; }
+  .state-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .state-sub { font-family:'Tajawal',sans-serif; font-size:0.9rem; color:var(--muted); line-height:1.6; }
+
+  /* ─── Responsive ─── */
+  @media(max-width: 600px) {
+    .filter-row { grid-template-columns: 1fr; }
+    .days-row { grid-template-columns: 1fr 1fr; }
+    .day-cell:nth-child(2n) { border-left: none; }
+    .day-cell:nth-child(2n+1) { border-left: 1px solid var(--border); }
+    .header h1 { font-size: 1.3rem; }
+  }
+  @media(max-width:380px) {
+    .days-row { grid-template-columns: 1fr; }
+    .day-cell { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<div class="header">
+  <div class="header-school">المدرسة الابتدائية / الإعدادية / الثانوية</div>
+  <h1>📚 الخطة الأسبوعية</h1>
+  <div class="header-sub">اختر المرحلة والصف لعرض خطة أبنائك</div>
+  <div class="week-chip" id="weekChip">⏳ ...</div>
+</div>
+
+<!-- ══════════════════ CONTAINER ══════════════════ -->
+<div class="container">
+
+  <!-- Filter card -->
+  <div class="filter-card">
+    <div class="filter-title">🔍 اختر الصف</div>
+    <div class="filter-row">
+      <div class="filter-field">
+        <label>المرحلة</label>
+        <select id="selStage" onchange="updateGrades()">
+          <option value="">-- اختر المرحلة --</option>
+          <option value="ابتدائي">ابتدائي</option>
+          <option value="إعدادي">إعدادي</option>
+          <option value="ثانوي">ثانوي</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>الصف</label>
+        <select id="selGrade">
+          <option value="">-- اختر الصف --</option>
+        </select>
+      </div>
+    </div>
+    <button class="search-btn" id="searchBtn" onclick="loadPlan()">
+      <div class="btn-spinner" id="btnSpinner"></div>
+      <span id="searchTxt">عرض الخطة</span>
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div id="resultArea"></div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// ⚙️ ضعي هنا نفس رابط الـ Apps Script
+// ══════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUOVXOgg28s-GcNl5wUq6lm9ChMI9-rVIsEQNP8y8sBJ76hRDxwWaEH6UiAjt_BKak/exec';
+// ══════════════════════════════════════════════
+
+const GRADES = {
+  'ابتدائي': ['الأول','الثاني','الثالث','الرابع','الخامس','السادس'],
+  'إعدادي':  ['الأول','الثاني','الثالث'],
+  'ثانوي':   ['الأول','الثاني','الثالث'],
+};
+
+const DAYS_LIST = [
+  { key:'الأحد',    cls:'day-sun', label:'الأحد' },
+  { key:'الاثنين', cls:'day-mon', label:'الاثنين' },
+  { key:'الثلاثاء',cls:'day-tue', label:'الثلاثاء' },
+  { key:'الأربعاء',cls:'day-wed', label:'الأربعاء' },
+  { key:'الخميس', cls:'day-thu', label:'الخميس' },
+];
+
+// map sheet column names → day keys
+const DAY_COL = {
+  'الأحد':     'الأحد',
+  'الاثنين':  'الاثنين',
+  'الثلاثاء': 'الثلاثاء',
+  'الأربعاء': 'الأربعاء',
+  'الخميس':  'الخميس',
+};
+
+// subject icons
+const SUBJECT_ICONS = {
+  'الرياضيات':'🔢','اللغة العربية':'📖','اللغة الإنجليزية':'🌍',
+  'العلوم':'🔬','الدراسات الاجتماعية':'🗺️','التربية الإسلامية':'📿',
+  'الحاسب الآلي':'💻','التربية الفنية':'🎨','التربية البدنية':'⚽',
+  'الفيزياء':'⚛️','الكيمياء':'🧪','الأحياء':'🌱','أخرى':'📚',
+};
+
+// ─── Week label ───
+function setWeekChip() {
+  const now = new Date();
+  const sunday = new Date(now);
+  sunday.setDate(now.getDate() - now.getDay());
+  const thursday = new Date(sunday);
+  thursday.setDate(sunday.getDate() + 4);
+  const fmt = d => d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+  document.getElementById('weekChip').textContent = `📅 ${fmt(sunday)} — ${fmt(thursday)}`;
+}
+setWeekChip();
+
+// ─── Grade dropdown ───
+function updateGrades() {
+  const stage = document.getElementById('selStage').value;
+  const sel   = document.getElementById('selGrade');
+  sel.innerHTML = '<option value="">-- اختر الصف --</option>';
+  if (stage && GRADES[stage]) {
+    GRADES[stage].forEach(g => {
+      const o = document.createElement('option');
+      o.value = g; o.textContent = g;
+      sel.appendChild(o);
+    });
+  }
+}
+
+// ─── Get current week sunday ───
+function getWeekSunday() {
+  const now = new Date();
+  const s = new Date(now);
+  s.setDate(now.getDate() - now.getDay());
+  s.setHours(0,0,0,0);
+  return s.toISOString().split('T')[0];
+}
+
+// ─── Load plan ───
+async function loadPlan() {
+  const stage = document.getElementById('selStage').value;
+  const grade = document.getElementById('selGrade').value;
+
+  if (!stage) { showMsg('⚠️','اختر المرحلة أولاً','يرجى تحديد المرحلة الدراسية من القائمة.'); return; }
+  if (!grade)  { showMsg('⚠️','اختر الصف','يرجى تحديد الصف الدراسي من القائمة.'); return; }
+
+  setLoading(true);
+
+  try {
+    // Demo mode if no script URL
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+      await new Promise(r => setTimeout(r, 900));
+      renderPlan(getDemoData(stage, grade), stage, grade);
+      setLoading(false);
+      return;
+    }
+
+    const dateFrom = getWeekSunday();
+    const url = `${SCRIPT_URL}?action=getWeek&dateFrom=${dateFrom}&stage=${encodeURIComponent(stage)}&grade=${encodeURIComponent(grade)}`;
+    const res  = await fetch(url);
+    const json = await res.json();
+
+    if (json.status === 'success') {
+      renderPlan(json.data, stage, grade);
+    } else {
+      throw new Error(json.message);
+    }
+  } catch(err) {
+    console.error(err);
+    showMsg('❌','حدث خطأ','تعذّر تحميل البيانات. تحقق من الاتصال وحاول مرة أخرى.');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ─── Render plan ───
+function renderPlan(rows, stage, grade) {
+  const area = document.getElementById('resultArea');
+
+  if (!rows || rows.length === 0) {
+    showMsg('📭','لا توجد خطة لهذا الأسبوع',`لم يتم إدخال خطة للصف ${grade} - ${stage} بعد.\nيرجى المراجعة لاحقاً.`);
+    return;
+  }
+
+  // Build subject cards
+  let cards = '';
+  rows.forEach(row => {
+    const subject = row['المادة']     || row.subject  || '—';
+    const teacher = row['اسم المدرس'] || row.teacherName || '';
+    const icon    = SUBJECT_ICONS[subject] || '📚';
+
+    // day cells
+    const dayCells = DAYS_LIST.map(d => {
+      const content = row[d.key] || row[d.label] || '';
+      return `
+        <div class="day-cell ${d.cls}">
+          <span class="day-cell-name">${d.label}</span>
+          <div class="day-cell-content ${content ? '' : 'empty'}">${content || 'لا يوجد'}</div>
+        </div>`;
+    }).join('');
+
+    cards += `
+      <div class="subject-card">
+        <div class="subject-header">
+          <span class="subject-icon">${icon}</span>
+          <span class="subject-name">${subject}</span>
+          <span class="teacher-name">${teacher ? 'أ/ ' + teacher : ''}</span>
+        </div>
+        <div class="days-row">${dayCells}</div>
+      </div>`;
+  });
+
+  area.innerHTML = `
+    <div class="result-header">
+      <div class="result-badge">📋 ${stage} — ${grade}</div>
+      <div class="result-meta">خطة هذا الأسبوع — ${rows.length} مادة</div>
+    </div>
+    <div class="plan-grid">${cards}</div>
+  `;
+}
+
+// ─── State helpers ───
+function showMsg(icon, title, sub) {
+  document.getElementById('resultArea').innerHTML = `
+    <div class="state-box">
+      <div class="state-icon">${icon}</div>
+      <div class="state-title">${title}</div>
+      <div class="state-sub">${sub}</div>
+    </div>`;
+}
+
+function setLoading(on) {
+  document.getElementById('btnSpinner').style.display = on ? 'block' : 'none';
+  document.getElementById('searchTxt').textContent = on ? 'جاري التحميل...' : 'عرض الخطة';
+  document.getElementById('searchBtn').disabled = on;
+}
+
+// ─── Demo data (تتشال لما تحطي رابط السكريبت) ───
+function getDemoData(stage, grade) {
+  return [
+    { 'المادة':'الرياضيات',     'اسم المدرس':'أحمد محمد',  'الأحد':'الكسور العادية',     'الاثنين':'الكسور العشرية', 'الثلاثاء':'مراجعة',          'الأربعاء':'الأعداد الصحيحة', 'الخميس':'اختبار قصير' },
+    { 'المادة':'اللغة العربية', 'اسم المدرس':'سارة علي',   'الأحد':'الهمزة المتوسطة',    'الاثنين':'التنوين',         'الثلاثاء':'النعت والمنعوت',  'الأربعاء':'',               'الخميس':'إملاء' },
+    { 'المادة':'العلوم',         'اسم المدرس':'خالد حسن',   'الأحد':'الخلية النباتية',    'الاثنين':'الخلية الحيوانية','الثلاثاء':'المقارنة بينهما', 'الأربعاء':'تجربة عملية',   'الخميس':'' },
+    { 'المادة':'اللغة الإنجليزية','اسم المدرس':'ريم فاروق', 'الأحد':'Unit 3 Vocabulary', 'الاثنين':'Reading',         'الثلاثاء':'Grammar: Tenses','الأربعاء':'Writing',        'الخميس':'Revision' },
+  ];
+}
+</script>
+</body>
+</html>
